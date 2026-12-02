@@ -60,5 +60,33 @@ test_that("bam_get_bcr returns empty subUnits when ext has no intersections", {
 })
 
 
+# Test that mosaic = FALSE drops the national regions and keeps every subregion
+test_that("bam_get_bcr with mosaic = FALSE returns subregions only", {
+  national <- c("Canada", "Alaska", "Lower48")
+  for (v in c("v4", "v5")) {
+    all_bcr <- bam_get_bcr(version = v)
+    sub_bcr <- bam_get_bcr(version = v, mosaic = FALSE)
+    expect_false(any(sub_bcr %in% national))
+    expect_identical(sub_bcr, setdiff(all_bcr, national))
+  }
+
+  # Same with an extent: the vignette area intersects can72, can76 and Canada
+  aoi <- vect(system.file("extdata", "vignette_poly_3978.shp", package = "BAMexploreR"))
+  expect_identical(bam_get_bcr("v5", ext = aoi), c("can72", "can76", "Canada"))
+  expect_identical(bam_get_bcr("v5", ext = aoi, mosaic = FALSE), c("can72", "can76"))
+})
+
+
+# Test that the subregions from mosaic = FALSE are accepted by bam_predictor_importance()
+test_that("bam_get_bcr(mosaic = FALSE) output works with bam_predictor_importance", {
+  aoi <- vect(system.file("extdata", "vignette_poly_3978.shp", package = "BAMexploreR"))
+  bcr <- bam_get_bcr("v5", ext = aoi, mosaic = FALSE)
+  result <- bam_predictor_importance(species = "OSFL", bcr = bcr, group = "bcr",
+                                     version = "v5", plot = FALSE)
+  expect_s3_class(result, "data.frame")
+  expect_gt(nrow(result), 0)
+})
+
+
 
 

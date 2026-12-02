@@ -17,6 +17,13 @@
 #'   all specified species are returned. If \code{FALSE}, BCRs with
 #'   available model outputs for any of the specified species are returned.
 #'   Ignored if \code{spList} is \code{NULL}.
+#' @param mosaic Logical. If \code{TRUE} (default), the national regions
+#'   \code{"Canada"}, \code{"Alaska"} and \code{"Lower48"} are returned along
+#'   with the model subregions. These regions are mosaics of the subregions;
+#'   they can be used to download a whole country with \code{bam_get_layer()}.
+#'   Set to \code{FALSE} to return the model subregions only, e.g. for
+#'   \code{bam_predictor_importance()} and \code{bam_predictor_barchart()},
+#'   whose results are only available by subregion.
 #'
 #' @return Vector of bcr that overlay the study area.
 #'
@@ -28,7 +35,10 @@
 #' @export
 #' @examples
 #' subUnit<- bam_get_bcr("v5")
-bam_get_bcr <- function(version, ext = NULL, spList = NULL, common_bcr = TRUE) {
+#'
+#' # Model subregions only, without the national regions
+#' subUnit <- bam_get_bcr("v5", mosaic = FALSE)
+bam_get_bcr <- function(version, ext = NULL, spList = NULL, common_bcr = TRUE, mosaic = TRUE) {
 
   if (!version %in% c("v4", "v5")) {
     stop("Invalid version argument. Must be either 'v4' or 'v5'.")
@@ -45,6 +55,11 @@ bam_get_bcr <- function(version, ext = NULL, spList = NULL, common_bcr = TRUE) {
       )
   }else{
     stop("The version is not recognised by the function. BAM Landbird Density & Habitat models are only available for v4 and v5.")
+  }
+
+  # National regions (Canada, Alaska, Lower48) are mosaics of the subregions
+  if (!isTRUE(mosaic)) {
+    base_bcr <- base_bcr[!base_bcr$bcr %in% names(.bcr_regions), ]
   }
 
   # Define extent
