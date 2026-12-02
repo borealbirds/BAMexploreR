@@ -1,6 +1,6 @@
 {
   "R": {
-    "Version": "4.6.1",
+    "Version": "4.6.2",
     "Repositories": [
       {
         "Name": "CRAN",
@@ -939,7 +939,7 @@
     },
     "modeltools": {
       "Package": "modeltools",
-      "Version": "0.2-24",
+      "Version": "0.2-25",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
@@ -947,7 +947,7 @@
         "stats",
         "stats4"
       ],
-      "Hash": "f1afd3c9f4335171f558e30526d23f24"
+      "Hash": "ef7a10ccfc5b306f39cc45f66901ebc5"
     },
     "nnet": {
       "Package": "nnet",
@@ -1607,7 +1607,7 @@
     },
     "zoo": {
       "Package": "zoo",
-      "Version": "1.9-0",
+      "Version": "1.9-1",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
@@ -1618,7 +1618,7 @@
         "stats",
         "utils"
       ],
-      "Hash": "246123b6990acc8dfc4969d3e7225e2d"
+      "Hash": "5e4a6da86ef58ff2432222dcb79be5c7"
     }
   }
 }
