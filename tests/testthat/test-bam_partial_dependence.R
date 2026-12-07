@@ -22,7 +22,7 @@ test_that("bam_partial_dependence runs silently without warnings", {
   expect_silent(
     bam_partial_dependence(
       species = "PUFI",
-      bcr = "can61",
+      bcr = "can10",
       predictor = "ERATavesm_1km",
       version = "v5"
     )
@@ -80,7 +80,7 @@ test_that("bam_partial_dependence reports that archived models are unsupported",
 test_that("bam_partial_dependence accepts color argument", {
   p <- bam_partial_dependence(
     species = "PISI",
-    bcr = "can60",
+    bcr = "can71",
     predictor = "StandardDormancy_1km",
     colour = "red"
   )

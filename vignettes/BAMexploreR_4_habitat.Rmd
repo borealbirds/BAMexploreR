@@ -249,7 +249,7 @@ Until now we've been examining the relative magnitude of the `bird abundance ~ e
 
 ```{r partial_dep1, echo = TRUE, results = 'markup', error = TRUE, fig.width=7, fig.height=4, fig.align='center'}
 
-# BCR "can61"
+# BCR "can72"
 bam_partial_dependence(species = "CAWA", bcr = bcraoi_v5[1], 
                        predictor = "SCANFIprcD_1km", version = "v5", spar=0.4)
 
@@ -258,9 +258,9 @@ bam_partial_dependence(species = "CAWA", bcr = bcraoi_v5[1],
 It looks like `SCANFIprcD_1km` (% broadleaf tree cover) is positively correlated with Canada Warbler abundance between ~60-85%. Notice that we used `spar=0.4` to improve smoothness of the fit (see `?bam_partial_dependence` or `?smooth.spline` for details of how smoothness can be tuned by `spar`). We can repeat the same procedure for our other BCR of interest:
 ```{r partial_dep2, echo = TRUE, results = 'markup', error = TRUE, fig.width=7, fig.height=4, fig.align='center'}
 
-# BCR "can80"
+# BCR "can76"
 bam_partial_dependence(species = "CAWA", bcr = bcraoi_v5[2], 
                        predictor = "SCANFIprcD_1km", version = "v5", spar=0.4)
 
 ```
-The warbler ~ deciduous cover relationship is less certain in this BCR (boreal softwood shield), though we again see a small upward trend around 65%. Notice that the confidence interval goes as high as 0.075 males per hectare, compared to the maximum of 0.035 males per hectare in the Taiga Plains BCR. 
+The warbler ~ deciduous cover relationship is less certain in this BCR (Boreal Shield West), though we again see a small upward trend around 65%. Notice that the confidence interval goes as high as 0.075 males per hectare, compared to the maximum of 0.035 males per hectare in the Boreal Plains BCR.

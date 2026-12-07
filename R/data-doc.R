@@ -155,12 +155,18 @@
 #' \code{\link{bam_predictor_importance_v5}} to find the predictors that matter
 #' for a given species x BCR.
 #'
+#' BCR names follow the V5.0 release. The curves were extracted from model
+#' objects that carry BAM's legacy region identifiers (e.g. \code{can60}) and
+#' were relabelled with the crosswalk published with the release
+#' (\url{https://doi.org/10.5281/zenodo.23373432}). Only released models are
+#' included, and curves are available for 68 of the 149 released species.
+#'
 #' There is no v4 counterpart; response data for the archived models are not
 #' included in the package.
 #'
-#' @format A \code{tbl_df} with 9,686,705 rows and seven columns:
+#' @format A \code{tbl_df} with 8,725,197 rows and seven columns:
 #' \describe{
-#'   \item{species}{Four-letter bird code (70 species).}
+#'   \item{species}{Four-letter bird code (68 species).}
 #'   \item{bcr}{Bird Conservation Region (model subregion; 33 BCRs).}
 #'   \item{var}{Model predictor (89 predictors).}
 #'   \item{replicate}{Bootstrap replicate index, 1 to 32, within that
@@ -174,7 +180,8 @@
 #'     singing males per hectare.}
 #' }
 #' @seealso \code{\link{bam_partial_dependence}}
-#' @source Generated from the Version 5 National Model objects.
+#' @source Extracted from the Version 5 National Model objects; BCR names
+#'   applied by \code{data-raw/bam_predictor_response_v5.R}.
 #' @keywords datasets
 #' @docType data
 "bam_predictor_response_v5"

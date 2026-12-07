@@ -41,6 +41,19 @@ test_that("every predictor carries a class and coverage matches the importance t
                dplyr::distinct(imp, spp, bcr) |> dplyr::arrange(spp, bcr))
 })
 
+# response curves must use the same BCR names and released models as the importance table
+test_that("every bam_predictor_response_v5 model is in the importance table", {
+  resp <- BAMexploreR:::.get_dataset("bam_predictor_response_v5")
+  imp  <- BAMexploreR:::.get_dataset("bam_predictor_importance_v5")
+
+  orphans <-
+    resp |>
+    dplyr::distinct(spp = species, bcr) |>
+    dplyr::anti_join(imp, by = c("spp", "bcr"))
+
+  expect_equal(nrow(orphans), 0L)
+})
+
 test_that(".predictor_class_boot returns shares summing to 1 per model x bootstrap", {
   cb <- BAMexploreR:::.predictor_class_boot("v5")
 
