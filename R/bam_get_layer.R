@@ -142,8 +142,21 @@ bam_get_layer <- function(version= "v5", spList, destfolder, crop_ext = NULL, bc
   }
   spList <- sp_filter
 
+  # More than one BCR: the layer is cropped from the mosaic of their region
+  # (Canada, Alaska or Lower48), which does not exist for every species
+  if (version == "v5" && length(bcrNM) > 1) {
+    region <- .get_region(bcrNM)
+    has_mosaic <- vapply(spList, function(sp) isTRUE(birdlist[birdlist$bcr == region, sp]), logical(1))
+    no_mosaic <- spList[!has_mosaic]
+    if (length(no_mosaic) > 0) {
+      message("The requested extent can't be provided. No ", region, " mosaic is available for: ", paste(no_mosaic, collapse = ", "),
+              ". Request each BCR separately (e.g. bcrNM = \"", bcrNM[1], "\") to get their layers.")
+    }
+    spList <- spList[has_mosaic]
+  }
+
   if (length(spList) == 0) {
-    stop("\n\nNo species remain to download for the selected BCR.")
+    stop("\n\nNo layer can be downloaded for the selected species and BCR(s) (see message above).")
   }
 
   outList <- list()

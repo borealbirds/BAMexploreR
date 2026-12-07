@@ -78,7 +78,6 @@ if (getRversion() >= "2.15.1") {
 
 .get_region <- function(bcrNM) {
   bcrNM <- unique(bcrNM)
-
   matches <- lapply(
     bcrNM,
     function(x) names(.bcr_regions)[
@@ -149,7 +148,6 @@ if (getRversion() >= "2.15.1") {
 
   # create output name
   out_name <- paste0(tools::file_path_sans_ext(file_name), ".tif")
-
   # Main raster loading
   if (!is.null(crop_ext)) {
     tiff_data <- .download_raster(file_url, destfolder)
