@@ -79,9 +79,9 @@ same kind is degenerate and raises an error.
 # Compare predictor importance (binned by predictor class) for all species in all BCRs
 bam_predictor_barchart(species = "all", bcr = "all",  groups = c("spp", "predictor_class"))
 
-# Compare predictor importance (binned by predictor class) in the Prairies (BCRs 11, 6-1, 6-0)
+# Compare predictor importance (binned by predictor class) in the Prairies (BCRs 11, 71, 72)
 # to the Pacific Coast across (BCR 5) all species
-prairies_to_coast <- c("can11", "can60", "can61", "can5")
+prairies_to_coast <- c("can11", "can71", "can72", "can5")
 bam_predictor_barchart(species = "all", bcr = prairies_to_coast, groups=c("bcr", "predictor_class"))
 
 # Compare predictor importance (binned by predictor class) for four
