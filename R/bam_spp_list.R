@@ -48,7 +48,7 @@ bam_spp_list <- function(version, type = "speciesCode", guild = NULL) {
 
   url <- version.url$url[version.url$version == version]
   response <- httr::GET(url)
-  content_text <- httr::content(response, "text")
+  content_text <- httr::content(response, "text", encoding = "UTF-8")
   if (httr::status_code(response) == 200) {
     if(version == "v4"){
       # Use regular expressions to parse
