@@ -111,21 +111,16 @@ bam_get_layer <- function(version= "v5", spList, destfolder, crop_ext = NULL, bc
   }
 
   valid_species <- bam_spp_list(version = version )
-  if (!all(spList %in% valid_species)) {
-    stop("Invalid species in spList: must be in bam_spp_list()")
-  }
-
-  spv <- bam_spp_list(version, "speciesCode")
 
   # Check if provided species list is in the available species codes. Display erroneous
-  uspecies <- spList[!spList %in% spv]
+  uspecies <- spList[!spList %in% valid_species]
   if (length(uspecies) > 0) {
     message("The following species aren't available for processing: ",
             paste(uspecies, collapse = ", "))
   }
 
   # Create valid species vector
-  spList <- spList[spList %in% spv]
+  spList <- spList[spList %in% valid_species]
 
   if(version == "v5"){
     sp_filter <- .filter_species_by_bcr(birdlist, spList, bcrNM)

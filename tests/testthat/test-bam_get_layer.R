@@ -10,9 +10,13 @@ library(terra)
   })
 
   test_that("message is shown for invalid species", {
-    expect_error(
-      bam_get_layer(version = "v4", spList = "BBBB", destfolder = tempdir()),
-      "Invalid species in spList: must be in bam_spp_list()"
+    # The invalid species is reported, then the call stops: no species is left
+    expect_message(
+      expect_error(
+        bam_get_layer(version = "v4", spList = "BBBB", destfolder = tempdir()),
+        "No layer can be downloaded"
+      ),
+      "aren't available for processing: BBBB"
     )
   })
 
@@ -65,23 +69,24 @@ library(terra)
     }
   })
 
-  test_that("bam_get_layer rejects species not in bam_spp_list", {
+  test_that("bam_get_layer skips species not in bam_spp_list", {
     valid_species <- bam_spp_list(version="v5")
 
     # Pick a valid species and an invalid one
     good_species <- valid_species[1]
     bad_species <- "FAKE_SPECIES"
 
-    # Should fail if there's an invalid species
-    expect_error(
-      bam_get_layer(
+    # The invalid species is reported and skipped; the valid one is downloaded
+    expect_message(
+      result <- bam_get_layer(
         spList = c(good_species, bad_species),
         version = "v5",
         destfolder = tempdir(),
         year = 2020
       ),
-      "Invalid species in spList: must be in bam_spp_list()"
+      "aren't available for processing: FAKE_SPECIES"
     )
+    expect_identical(names(result), good_species)
   })
 
   test_that("bam_get_layer accepts only valid species", {
