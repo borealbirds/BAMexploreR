@@ -61,6 +61,56 @@ test_that("bam_partial_dependence stops for invalid species, BCR, or predictor",
   )
 })
 
+# -------------------------------------------------
+# Test: bam_partial_dependence explains why a curve is missing
+# -------------------------------------------------
+test_that("bam_partial_dependence explains why a curve is missing", {
+  expect_error(
+    bam_partial_dependence(
+      species = "AMRO",
+      bcr = "can12",
+      predictor = "SCANFIheight_1km"
+    ),
+    "not yet available for AMRO"
+  )
+
+  expect_error(
+    bam_partial_dependence(
+      species = "CAWA",
+      bcr = "can60",
+      predictor = "SCANFIprcD_1km"
+    ),
+    "'can60' is not a v5 BCR"
+  )
+
+  expect_error(
+    bam_partial_dependence(
+      species = "CAWA",
+      bcr = "can9",
+      predictor = "SCANFIprcD_1km"
+    ),
+    "CAWA was not modelled in can9"
+  )
+
+  expect_error(
+    bam_partial_dependence(
+      species = "CAWA",
+      bcr = "can72",
+      predictor = "NONEXISTENT"
+    ),
+    "'NONEXISTENT' is not a predictor in the CAWA x can72 model"
+  )
+
+  expect_error(
+    bam_partial_dependence(
+      species = "CAWA",
+      bcr = "can72",
+      predictor = "mTPI_1km"
+    ),
+    "No curve is stored for mTPI_1km"
+  )
+})
+
 test_that("bam_partial_dependence reports that archived models are unsupported", {
   expect_error(
     bam_partial_dependence(

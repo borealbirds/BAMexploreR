@@ -41,6 +41,8 @@
 #' combinations in the top 75 percentile of relative influence across all models.
 #' Run (e.g. for V5) \code{arrange(bam_predictor_importance_v5, desc(mean_rel_inf))}
 #' to view predictors with meaningful correlation with occurrence for a given species x BCR.
+#' Curves are currently available for 68 of the 149 v5 species; see
+#' \code{unique(bam_predictor_response_v5$species)}.
 #'
 #'
 #' @importFrom dplyr bind_rows group_by summarise group_split as_tibble
@@ -82,12 +84,41 @@ bam_partial_dependence <- function(species, bcr, predictor, version="v5", colour
   )
 
 
-  # check if the key exists in the data
-  if (!any(data$species == species & data$bcr == bcr & data$predictor_var == predictor)) {
-    stop("The specified combination of species, bcr, and predictor is below the 75th percentile
-    of relative predictor importance. No plot will be generated.
-    Run `arrange(bam_predictor_importance_v5, desc(mean_rel_inf))`
-    to view predictors with meaningful correlation with bird abundance. ")
+  # explain why a curve is missing, starting with the most fundamental reason
+  imp <- bam_predictor_importance_v5
+
+  if (is.na(species)) {
+    stop("Species not found. See `bam_spp_list(\"v5\")` for available species.")
+  }
+
+  if (!any(data$species == species)) {
+    stop("Partial dependence curves are not yet available for ", species, ". They currently cover ",
+         length(unique(data$species)), " of the ", length(unique(imp$spp)),
+         " v5 species; see `unique(bam_predictor_response_v5$species)`.")
+  }
+
+  if (!bcr %in% imp$bcr) {
+    stop("'", bcr, "' is not a v5 BCR. See `bam_get_bcr(\"v5\")` for valid names.")
+  }
+
+  model_predictors <- imp$predictor[imp$spp == species & imp$bcr == bcr]
+
+  if (length(model_predictors) == 0) {
+    stop(species, " was not modelled in ", bcr, ". BCRs with a ", species, " model: ",
+         paste(sort(unique(imp$bcr[imp$spp == species])), collapse = ", "), ".")
+  }
+
+  if (!predictor %in% model_predictors) {
+    stop("'", predictor, "' is not a predictor in the ", species, " x ", bcr, " model.")
+  }
+
+  model_curves <- unique(data$predictor_var[data$species == species & data$bcr == bcr])
+
+  if (!predictor %in% model_curves) {
+    stop("No curve is stored for ", predictor, " in the ", species, " x ", bcr, " model. ",
+         "Curves are kept only for predictors in the top 75th percentile of relative ",
+         "influence (and never for Year). Predictors with curves for this model: ",
+         paste(sort(model_curves), collapse = ", "), ".")
   }
 
   # filter bootstraps for the relavent species X BCR x covariate

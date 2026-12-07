@@ -54,6 +54,8 @@ Note that partial dependence plots are generated only for species x BCR x predic
 combinations in the top 75 percentile of relative influence across all models.
 Run (e.g. for V5) \code{arrange(bam_predictor_importance_v5, desc(mean_rel_inf))}
 to view predictors with meaningful correlation with occurrence for a given species x BCR.
+Curves are currently available for 68 of the 149 v5 species; see
+\code{unique(bam_predictor_response_v5$species)}.
 }
 \examples{
 bam_partial_dependence("OVEN", "can12", "SCANFIheight_1km", "v5")
