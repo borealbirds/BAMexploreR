@@ -100,7 +100,7 @@ mean response and an error ribbon representing the 95% confidence interval.
 
 The first step in exploring predictors from the BAM Landbird Density & Habitat models is to select the species and model subregions, or Bird Conservation Regions (BCRs), of interest.
 
-We'll use the same example as the previous vignette: species listed by the Committee on the Status of Endangered Wildlife in Canada (COSEWIC) within an area of interest (AOI) across two sugbregions in the boreal plains and shield. Note we don't need to actually download any of the model products this time, just get our vectors of species and BCR; the importance values of each predictor for each model are stored in the package as tabular data.
+We'll use the same example as the previous vignette: species listed by the Committee on the Status of Endangered Wildlife in Canada (COSEWIC) within an area of interest (AOI) across two subregions in the boreal plains and shield. Note we don't need to actually download any of the model products this time, just get our vectors of species and BCR; the importance values of each predictor for each model are stored in the package as tabular data.
 
 ```{r aoi, echo = TRUE, results = 'markup', error = TRUE}
 library(BAMexploreR)
