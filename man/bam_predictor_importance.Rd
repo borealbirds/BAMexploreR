@@ -63,13 +63,28 @@ Uncertainty combines two sources: variation among the models in a group
 (among-BCR, or among-species, variation) and bootstrap variation within each
 model. \code{sd_percent_inf} is the standard error of the mean share,
 
-\deqn{SE = \sqrt{ \frac{s^{2}_{among}}{n} + \frac{\overline{s^{2}_{within}}}{n b} }}
+\deqn{SE = \sqrt{ \frac{s^{2}_{among} + \overline{s^{2}_{within}}}{n} }}
 
-for \eqn{n} models and \eqn{b} bootstraps. With a single model this reduces to
-the bootstrap standard error alone. Being a standard error of a mean, it narrows
-as a species (or BCR) is modelled more widely; that is correct but means bar
-widths are not themselves comparable across groups of very different size. The
-returned \code{sd_among_inf} gives the coverage-neutral spread instead.
+for \eqn{n} models, where \eqn{s^{2}_{within}} is the variance of a model's
+class share across its bootstrap replicates. The bootstrap standard deviation,
+not that standard deviation divided by the square root of the number of
+bootstraps, estimates a model's sampling error: the replicates are refits to
+resamples of one dataset, not independent estimates. With a single model the
+standard error therefore reduces to that model's bootstrap standard deviation.
+The plotted error bars are \eqn{\pm 1} SE, roughly a 68\% interval.
+
+The standard error is approximate. With several models it is conservative,
+because the observed spread among models already contains each model's
+bootstrap noise, which the second term adds again. For a single model the
+bootstrap standard deviation may overstate the error, because the point
+estimate averages all bootstrap fits and gradient boosting adds its own random
+subsampling. It may also understate it, if replicates resample spatially
+autocorrelated surveys independently.
+
+Being a standard error of a mean, it narrows as a species (or BCR) is modelled
+more widely; that is correct but means bar widths are not themselves comparable
+across groups of very different size. The returned \code{sd_among_inf} gives the
+coverage-neutral spread instead.
 
 Because relative influence is compositional, predictors within one model are
 negatively correlated by construction, so the within-model variance must be

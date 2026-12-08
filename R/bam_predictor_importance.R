@@ -47,13 +47,28 @@
 #' (among-BCR, or among-species, variation) and bootstrap variation within each
 #' model. \code{sd_percent_inf} is the standard error of the mean share,
 #'
-#' \deqn{SE = \sqrt{ \frac{s^{2}_{among}}{n} + \frac{\overline{s^{2}_{within}}}{n b} }}
+#' \deqn{SE = \sqrt{ \frac{s^{2}_{among} + \overline{s^{2}_{within}}}{n} }}
 #'
-#' for \eqn{n} models and \eqn{b} bootstraps. With a single model this reduces to
-#' the bootstrap standard error alone. Being a standard error of a mean, it narrows
-#' as a species (or BCR) is modelled more widely; that is correct but means bar
-#' widths are not themselves comparable across groups of very different size. The
-#' returned \code{sd_among_inf} gives the coverage-neutral spread instead.
+#' for \eqn{n} models, where \eqn{s^{2}_{within}} is the variance of a model's
+#' class share across its bootstrap replicates. The bootstrap standard deviation,
+#' not that standard deviation divided by the square root of the number of
+#' bootstraps, estimates a model's sampling error: the replicates are refits to
+#' resamples of one dataset, not independent estimates. With a single model the
+#' standard error therefore reduces to that model's bootstrap standard deviation.
+#' The plotted error bars are \eqn{\pm 1} SE, roughly a 68\% interval.
+#'
+#' The standard error is approximate. With several models it is conservative,
+#' because the observed spread among models already contains each model's
+#' bootstrap noise, which the second term adds again. For a single model the
+#' bootstrap standard deviation may overstate the error, because the point
+#' estimate averages all bootstrap fits and gradient boosting adds its own random
+#' subsampling. It may also understate it, if replicates resample spatially
+#' autocorrelated surveys independently.
+#'
+#' Being a standard error of a mean, it narrows as a species (or BCR) is modelled
+#' more widely; that is correct but means bar widths are not themselves comparable
+#' across groups of very different size. The returned \code{sd_among_inf} gives the
+#' coverage-neutral spread instead.
 #'
 #' Because relative influence is compositional, predictors within one model are
 #' negatively correlated by construction, so the within-model variance must be
@@ -63,7 +78,7 @@
 #' error bars are conservative (too wide).
 #'
 #' @importFrom dplyr group_by filter summarise left_join mutate distinct count semi_join coalesce select
-#' @importFrom stats var median
+#' @importFrom stats var
 #' @importFrom rlang syms
 #' @importFrom ggplot2 ggplot aes geom_errorbar geom_point labs theme theme_classic element_text position_dodge scale_colour_manual
 #'
@@ -141,14 +156,6 @@ bam_predictor_importance <- function(species = "all", bcr = "all", group = "spp"
   # of how many models a species (or BCR) contributes.
   data <- filter(data, !is.na(predictor_class))
 
-  # `n_boots` counts the bootstraps in which a predictor was non-zero, not the
-  # number of replicates run, so estimate the replicate count from the strongest
-  # predictor in the whole model rather than from one class.
-  model_boot <-
-    data |>
-    group_by(spp, bcr) |>
-    summarise(n_boot = max(n_boots), .groups = "drop")
-
   # per-model share of each predictor class, plus an approximate bootstrap
   # variance of that share used only when bootstrap-level data is unavailable
   unit_share <-
@@ -156,8 +163,7 @@ bam_predictor_importance <- function(species = "all", bcr = "all", group = "spp"
     group_by(spp, bcr, predictor_class) |>
     summarise(share      = sum(mean_rel_inf) / 100,
               approx_var = sum(sd_rel_inf^2) / 100^2,
-              .groups    = "drop") |>
-    left_join(model_boot, by = c("spp", "bcr"))
+              .groups    = "drop")
 
   # Prefer bootstrap-level shares: summing relative influence within a class
   # inside each bootstrap respects the negative correlation among predictors of
@@ -179,12 +185,10 @@ bam_predictor_importance <- function(species = "all", bcr = "all", group = "spp"
       dplyr::semi_join(dplyr::distinct(data, spp, bcr), by = c("spp", "bcr")) |>
       group_by(spp, bcr, predictor_class) |>
       summarise(unit_var = stats::var(share),
-                n_boot   = dplyr::n(),
                 .groups  = "drop")
 
     unit_share <-
       unit_share |>
-      dplyr::select(-n_boot) |>
       left_join(unit_var_tbl, by = c("spp", "bcr", "predictor_class")) |>
       mutate(unit_var = dplyr::coalesce(unit_var, approx_var))
   }
@@ -205,7 +209,6 @@ bam_predictor_importance <- function(species = "all", bcr = "all", group = "spp"
     summarise(sum_share    = sum(share),
               sum_share_sq = sum(share^2),
               sum_unit_var = sum(unit_var, na.rm = TRUE),
-              n_boot       = stats::median(n_boot, na.rm = TRUE),
               .groups      = "drop") |>
     left_join(n_units, by = group) |>
     mutate(
@@ -216,9 +219,11 @@ bam_predictor_importance <- function(species = "all", bcr = "all", group = "spp"
                           0),
       # mean within-model (bootstrap) variance, also zero-filled
       within_var = sum_unit_var / n_units,
-      # standard error of the mean share, propagating both components
-      se_share   = sqrt(pmax(among_var, 0) / n_units +
-                        within_var / (n_units * n_boot)),
+      # standard error of the mean share, propagating both components. The
+      # bootstrap variance is not divided by the number of bootstraps: the
+      # replicates resample one dataset, so their spread is each model's
+      # sampling error, not the error of a mean of independent estimates.
+      se_share   = sqrt((pmax(among_var, 0) + within_var) / n_units),
       # spread of the per-model share across models. Unlike `se_share` this does
       # not shrink as more models are added, so it is the better summary when
       # comparing groups that differ widely in how many models they contain.
@@ -242,7 +247,7 @@ bam_predictor_importance <- function(species = "all", bcr = "all", group = "spp"
            sd_percent_inf = 100 * se_share / sum_all_groups,
            sd_among_inf   = 100 * sd_among / sum_all_groups) |>
     # drop the running sums and variance components used to build the estimates
-    dplyr::select(-sum_share, -sum_share_sq, -sum_unit_var, -n_boot,
+    dplyr::select(-sum_share, -sum_share_sq, -sum_unit_var,
                   -among_var, -within_var, -se_share, -sd_among)
 
   percent_importance[[group]] <- as.factor(percent_importance[[group]])

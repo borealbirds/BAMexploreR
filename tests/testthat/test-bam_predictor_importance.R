@@ -48,3 +48,24 @@ test_that("plot_importance has two groups when two species are passed", {
   expect_true(all(c("ALFL", "OSFL") %in% unique(plot_data$spp)))
   expect_equal(length(unique(plot_data$spp)), 2)
 })
+
+
+# With one model per group, the error bar is that model's bootstrap SD
+test_that("single-model sd_percent_inf equals the bootstrap SD of the class share", {
+  out <- bam_predictor_importance(species = "OSFL", bcr = c("can72", "can76"),
+                                  group = "bcr", plot = FALSE)
+
+  boot_sd <-
+    BAMexploreR:::.get_dataset("bam_predictor_boot_v5") |>
+    dplyr::filter(spp == "OSFL", bcr %in% c("can72", "can76"),
+                  !is.na(predictor_class)) |>
+    dplyr::group_by(bcr, boot, predictor_class) |>
+    dplyr::summarise(pct = sum(rel.inf), .groups = "drop") |>
+    dplyr::group_by(bcr, predictor_class) |>
+    dplyr::summarise(boot_sd = stats::sd(pct), .groups = "drop")
+
+  both <- merge(transform(as.data.frame(out), bcr = as.character(bcr)),
+                boot_sd, by = c("bcr", "predictor_class"))
+  expect_equal(nrow(both), nrow(out))
+  expect_equal(both$sd_percent_inf, both$boot_sd, tolerance = 1e-8)
+})

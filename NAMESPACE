@@ -75,7 +75,6 @@ importFrom(sf,
   st_intersects
 )
 importFrom(stats,
-  median,
   predict,
   quantile,
   sd,
